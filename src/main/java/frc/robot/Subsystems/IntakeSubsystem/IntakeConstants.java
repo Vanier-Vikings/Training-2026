@@ -11,7 +11,8 @@ public class IntakeConstants {
 
     public static final double rollerkP = 0.1;
     public static final double rollerkI = 0.0;
-    public static final double rollerKd = 0.0;
+    public static final double rollerkD = 0.0;
+    public static final double rollerkS = 0.0;
 
 
     public static final double CANcoderOffset = 0.4951; 
