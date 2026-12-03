@@ -8,32 +8,31 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 //import org.wpilib.system.Filesystem;
 import swervelib.parser.SwerveParser;
-import com.pathplanner.lib.config.RobotConfig;
+import swervelib.parser.SwerveDriveConfiguration;
 import swervelib.SwerveDrive;
-import yams.commands2.swerve.SwerveDrive;
-import yams.commands2.swerve.SwerveInputStream;
-import yams.core.telemetry.SwerveDriveTelemetryConfig;
-import yams.core.telemetry.enums.TelemetryVerbosity;
+//import yams.commands2.swerve.SwerveInputStream;
+import swervelib.telemetry.SwerveDriveTelemetry;
+import swervelib.telemetry.SwerveDriveTelemetry.TelemetryVerbosity;
 
 public class Swerve extends SubsystemBase
 {
 
   private final SwerveDrive drive;
 
-  public Swerve()
+  public Swerve(File directory)
   {
     var cfg = new SwerveDriveConfig()
         .withStartingPose(new Pose2d(3, 3, Rotation2d.ZERO))
-        .withSubsystem(this)
-        // Live tuning (steps 5 and 7) needs both drive-to-pose controllers.
-        .withTranslationController(new PIDController(4, 0, 0))
-        .withRotationController(new PIDController(3, 0, 0))
+        .withSubsystem(this)        // Live tuning (steps 5 and 7) needs both drive-to-pose controllers.
+        .withTranslationController(SwerveConstants.translationController))
+        .withRotationController(SwerveConstants.rotationController)
         .withTelemetry("swerve", new SwerveDriveTelemetryConfig(TelemetryVerbosity.HIGH));
 
     SwerveParser.parse(new File(Filesystem.getDeployDirectory(), "swerve/base"));
-    drive = SwerveParser.createSwerveDrive(cfg);
+    drive = new SwerveParser(directory).createSwerveDrive(SwerveConstants.kMaxSpeedMetersPerSecond);
   }
 
   public SwerveInputStream getAngularVelocityStream(DoubleSupplier x, DoubleSupplier y,
@@ -42,8 +41,13 @@ public class Swerve extends SubsystemBase
     return SwerveInputStream.of(drive, x, y, rot);
   }
 
+  public void driveFieldRelative(ChassisSpeeds velocity)
+  {
+    drive.driveFieldRelative(velocity);
+  }
+
   /** Drive with a field relative SwerveInputStream. */
-  public Command driveFieldRelative(SwerveInputStream stream)
+  public Command driveFieldRelative(Supplier<ChassisSpeeds>)
   {
     return run(() -> drive.setFieldRelativeChassisSpeeds(stream.get())).withName("Drive Field Relative");
   }
