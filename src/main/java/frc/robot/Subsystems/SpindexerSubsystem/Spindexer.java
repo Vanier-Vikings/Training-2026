@@ -2,7 +2,8 @@ package frc.robot.Subsystems.SpindexerSubsystem;
 
 import frc.robot.Subsystems.SpindexerSubsystem.SpindexerConstants;
 import org.wpilib.framework.TimedRobot;
-import org.wpilib.smartdashboard.SmartDashboard;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.telemetry.Telemetry;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.SubsystemBase;
 
@@ -25,7 +26,7 @@ import com.revrobotics.util.StatusLogger;
 
 public class Spindexer extends SubsystemBase {
     //Change ids later 
-    private static SparkMax spinMax =  new SparkMax(SpindexerConstants.spindexerMotorID, SparkLowLevel.MotorType.kBrushless);
+    private static SparkMax spinMax =  new SparkMax(CANPort.CAN_S0, SpindexerConstants.spindexerMotorID, SparkLowLevel.MotorType.kBrushless);
     private SparkMaxConfig mMaxConfig;
     private double m_voltage = SpindexerConstants.m_voltage;
 
@@ -39,11 +40,9 @@ public class Spindexer extends SubsystemBase {
             .inverted(false);
         spinMax.configure(mMaxConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);   
         
-            SmartDashboard.setDefaultNumber("Target Position", 0);
-            SmartDashboard.setDefaultNumber("Target Voltage", m_voltage);
-            SmartDashboard.setDefaultBoolean("Control Mode", false);
-            
-            
+            Telemetry.log("Target Position", 0);
+            Telemetry.log("Target Voltage", m_voltage);
+            Telemetry.log("Control Mode", false);         
     }  
 
     //using the set voltage that takes a double 

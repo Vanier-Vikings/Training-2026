@@ -1,7 +1,5 @@
 package frc.robot.Subsystems.SwerveSubsystem;
 
-import frc.robot.Subsystems.SwerveSubsystem.*;
-
 import static org.wpilib.units.Units.DegreesPerSecond;
 import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.DegreesPerSecondPerSecond;
@@ -10,6 +8,7 @@ import static org.wpilib.units.Units.RotationsPerSecond;
 import static org.wpilib.units.Units.Second;
 import static org.wpilib.units.Units.Seconds;
 import static org.wpilib.units.Units.Volts;
+import org.wpilib.units.measure.AngularVelocity;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -25,7 +24,8 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.trajectory.constraint.SwerveDriveKinematicsConstraint;
-import org.wpilib.driverstation.*;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.internal.DriverStationBackend;
 import org.wpilib.system.Filesystem;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.telemetry.TelemetryTable;
@@ -38,7 +38,7 @@ import org.wpilib.command2.sysid.SysIdRoutine;
 import java.io.File;
 import java.io.IOException;
 import java.util.function.DoubleSupplier;
-//import com.limelightvision.Limelight.networktables.AngularVelocity3d; Trying to get this to work, not really working
+// import com.limelightvision.Limelight.networktables.AngularVelocity3d; // Not a thing anymore, replaced with wpilib's angular velocity
 import org.json.simple.parser.ParseException;
 import swervelib.commands2.SwerveParser;
 // import swervelib.parser.SwerveParser.SwerveDriveDevices; This import is removed, but it might return?
@@ -103,13 +103,13 @@ public class Swerve extends SubsystemBase
     }
 
     AutoBuilder.configure(
-        drive::getPose,
+        drive::getPose, 
         drive::resetOdometry,
         drive::getRobotRelativeSpeed,
         (speeds, feedforwards) -> drive.setRobotRelativeChassisSpeeds(speeds, feedforwards.linearForces()),
         new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(5.0, 0.0, 0.0)),
         config,
-        () -> DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
+        () -> DriverStationBackend.getAlliance().orElse(Alliance.BLUE) == Alliance.RED,
         this
     );
   }
@@ -143,7 +143,7 @@ public class Swerve extends SubsystemBase
    */
   public Command zeroGyro()
   {
-    return Commands.runOnce(drive::zeroGyro, this).withName("Zero Gyro");
+    return Commands.runOnce(() -> drive.zeroOdometryHeading(), this).withName("Zero Gyro");
   }
 
   public SwerveInputStream getAngularVelocityStream(DoubleSupplier x, DoubleSupplier y, DoubleSupplier rot)
@@ -193,14 +193,15 @@ public class Swerve extends SubsystemBase
    *
    * @return {@link AngularVelocity3d} of the gyro's roll, pitch, and yaw rates.
    */
-  public AngularVelocity3d getGyroAngularVelocity()
+  public AngularVelocity[] getGyroAngularVelocity()
   {
     // Only required if you cant simulate the angular velocity of the gyro.
     if (RobotBase.isSimulation())
-      return new AngularVelocity3d(RotationsPerSecond.zero(), RotationsPerSecond.zero(), RotationsPerSecond.zero());
-    return new AngularVelocity3d(RotationsPerSecond.of(gyro.getAngularVelocityRoll()),
-                                 RotationsPerSecond.of(gyro.getAngularVelocityPitch()),
-                                 RotationsPerSecond.of(gyro.getAngularVelocityYaw()));
+      return new AngularVelocity[] {RotationsPerSecond.zero(), RotationsPerSecond.zero(), RotationsPerSecond.zero()};
+    return new AngularVelocity[] {RotationsPerSecond.of(gyro.getAngularVelocityRoll()),
+                          RotationsPerSecond.of(gyro.getAngularVelocityPitch()),
+                          RotationsPerSecond.of(gyro.getAngularVelocityYaw())
+                        };
   }
 
   /**
@@ -282,13 +283,13 @@ public class Swerve extends SubsystemBase
     );
 
     return Commands.runOnce(() -> azimuthMotor.setPosition(Rotation2d.ZERO.getMeasure()))
-                   .andThen(routine.quasistatic(SysIdRoutine.Direction.kForward))
+                   .andThen(routine.quasistatic(SysIdRoutine.Direction.FORWARD))
                    .andThen(Commands.waitSeconds(1))
-                   .andThen(routine.quasistatic(SysIdRoutine.Direction.kReverse))
+                   .andThen(routine.quasistatic(SysIdRoutine.Direction.REVERSE))
                    .andThen(Commands.waitSeconds(1))
-                   .andThen(routine.dynamic(SysIdRoutine.Direction.kForward))
+                   .andThen(routine.dynamic(SysIdRoutine.Direction.FORWARD))
                    .andThen(Commands.waitSeconds(1))
-                   .andThen(routine.dynamic(SysIdRoutine.Direction.kReverse))
+                   .andThen(routine.dynamic(SysIdRoutine.Direction.REVERSE))
                    .withName("SysId " + moduleName + " Azimuth");
   }
 
