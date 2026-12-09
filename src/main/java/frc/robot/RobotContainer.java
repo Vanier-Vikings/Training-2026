@@ -9,9 +9,9 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.button.CommandXboxController;
-import org.wpilib.smartdashboard.SendableChooser;
+import org.wpilib.tunable.Selectable;
 import frc.robot.Subsystems.SwerveSubsystem.Swerve;
-import swervelib.SwerveInputStream;
+import yams.commands2.swerve.SwerveInputStream;
 import frc.robot.Subsystems.SpindexerSubsystem.Spindexer;
 import frc.robot.Subsystems.SpindexerSubsystem.SpindexerConstants;
 import frc.robot.Subsystems.ShooterSubsystem.Shooter;
@@ -24,7 +24,7 @@ public class RobotContainer {
   private final Spindexer m_spindexer = new Spindexer();
   private final Shooter m_Shooter = new Shooter(); 
 
-  private final SendableChooser<Command> autoChooser;
+  private final Selectable<Command> autoChooser;
 
   private final CommandXboxController controller = new CommandXboxController(0);
 

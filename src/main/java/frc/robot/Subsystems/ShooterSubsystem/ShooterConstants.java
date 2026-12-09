@@ -1,7 +1,6 @@
 package frc.robot.Subsystems.ShooterSubsystem;
 
 public class ShooterConstants {
-    // TODO Change feeder canid
     public static final int feederMotorID = 9;
     public static final int hoodMotorID = 10;
 

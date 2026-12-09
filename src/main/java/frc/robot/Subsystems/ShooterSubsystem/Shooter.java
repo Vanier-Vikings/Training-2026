@@ -3,7 +3,8 @@ package frc.robot.Subsystems.ShooterSubsystem;
 import frc.robot.Subsystems.ShooterSubsystem.ShooterConstants;
 import org.wpilib.units.measure.Velocity;
 import org.wpilib.framework.TimedRobot;
-import org.wpilib.smartdashboard.SmartDashboard;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.telemetry.Telemetry;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.StartEndCommand;
@@ -11,7 +12,6 @@ import org.wpilib.command2.SubsystemBase;
 
 import java.util.ResourceBundle.Control;
 
-import com.ctre.phoenix.motorcontrol.can.MotControllerJNI;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -37,10 +37,8 @@ import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.AbsoluteEncoder;
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
-import com.revrobotics.spark.SparkLowLevel.MotorType;;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.util.StatusLogger;
-
-
 
 public class Shooter {
 
@@ -55,8 +53,8 @@ public class Shooter {
 
      public Shooter() {
         
-        hoodMotor = new TalonFX(ShooterConstants.hoodMotorID);
-        feederMotor = new SparkMax(ShooterConstants.feederMotorID, MotorType.kBrushless);
+        hoodMotor = new TalonFX(ShooterConstants.hoodMotorID, new CANBus(CANPort.CAN_S0));
+        feederMotor = new SparkMax(CANPort.CAN_S0, ShooterConstants.feederMotorID, MotorType.kBrushless);
         
             feederEncoder = feederMotor.getAbsoluteEncoder();
             feederConfig = new SparkMaxConfig(); 
@@ -78,10 +76,10 @@ public class Shooter {
   
             feederMotor.configure(feederConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
             
-                SmartDashboard.setDefaultNumber("Shooter RPS", ShooterConstants.targetRPS);
-                SmartDashboard.setDefaultNumber("Target Voltage", ShooterConstants.targetV);
-                SmartDashboard.setDefaultBoolean("Control Mode", false);
-                SmartDashboard.setDefaultBoolean("Reset Encoder", false);
+                Telemetry.log("Shooter RPS", ShooterConstants.targetRPS);
+                Telemetry.log("Target Voltage", ShooterConstants.targetV);
+                Telemetry.log("Control Mode", false);
+                Telemetry.log("Reset Encoder", false);
 
         hoodConfig = new TalonFXConfiguration();
         hoodConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
