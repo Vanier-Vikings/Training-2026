@@ -15,6 +15,7 @@ public class Shooter {
    private final TalonFX followerMotor;
     private final TalonFXConfiguration feederMotorConfig;
     private final TalonFXConfiguration followerMotorConfig;
+   
 
      public Shooter() {
      
@@ -22,12 +23,33 @@ public class Shooter {
       followerMotor = new TalonFX(ShooterConstants.followerMotor);
       feederMotorConfig = new TalonFXConfiguration();
       followerMotorConfig = new TalonFXConfiguration();
+      feederMotorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+      feederMotorConfig.CurrentLimits.StatorCurrentLimit = 100; // put in constants 
+      feederMotorConfig.CurrentLimits.SupplyCurrentLimit = 40;//put in constants
+      feederMotorConfig.Slot0.kD = 0.0;
+      feederMotorConfig.Slot0.kI = 0.0;
+      feederMotorConfig.Slot0.kP = 0.1;
+      flywheelConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+       feederMotorConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+
+        shooterLeaderMotor.getConfigurator().apply(flywheelConfig);
+        shooterFollowerMotor.setControl(new Follower(ShooterConstants.shooterLeaderMotor, MotorAlignmentValue.Opposed));
+
 
 
 
      }
+
      
      public Command ShooterCommand() {
-        return Commands.startEnd(() -> runShooter(), () -> stopShooter());
+        return Commands.startEnd(() -> runMotor(), () -> stopShooter());
+     }
+
+     private void runMotor(int speed){
+      feederMotor.speed(1);  
+
+     }
+     private void stopShooter(int speed){
+      feederMotor.speed(0);  
      }
 }
