@@ -33,7 +33,6 @@ import com.revrobotics.ResetMode;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.AbsoluteEncoder;
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
@@ -59,8 +58,8 @@ public class Shooter {
             feederEncoder = feederMotor.getAbsoluteEncoder();
             feederConfig = new SparkMaxConfig(); 
 
-                feederConfig.encoder
-                    .velocityConversionFactor(1);
+                // feederConfig.encoder
+                //     .velocityConversionFactor(1); // Probably accidental removal. See here: https://www.chiefdelphi.com/t/2027-revlib-alpha-removes-position-and-velocity-conversion-factors/524949
 
                 feederConfig.closedLoop 
                 //velocity control
