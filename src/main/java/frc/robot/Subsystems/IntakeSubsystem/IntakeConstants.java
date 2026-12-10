@@ -1,9 +1,9 @@
 package frc.robot.Subsystems.IntakeSubsystem;
 
 public class IntakeConstants {
-    public static final int pivotMotorID = 14;
-    public static final int rollerMotorID = 15;
-    public static final int CANcoderID = 16;
+    public static final int pivotMotorID = -1;
+    public static final int rollerMotorID = -1;
+    public static final int CANcoderID = -1;
 
     public static final double CANcoderOffset = 0.4951; 
 

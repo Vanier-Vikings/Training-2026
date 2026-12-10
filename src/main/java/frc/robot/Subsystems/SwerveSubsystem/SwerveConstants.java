@@ -19,4 +19,7 @@ public final class SwerveConstants {
 
     public static final PIDController translationController = new PIDController(4, 0, 0);
     public static final PIDController rotationController = new PIDController(1, 0, 0);
+
+    public static final int driveMotorCurrentLimit = 70;
+    public static final int teleopDriveCurrentLimit = 70;
 }

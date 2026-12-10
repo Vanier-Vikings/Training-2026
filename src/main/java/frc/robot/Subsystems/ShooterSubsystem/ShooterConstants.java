@@ -1,9 +1,10 @@
 package frc.robot.Subsystems.ShooterSubsystem;
 
 public class ShooterConstants {
-    public static final int feederMotorID = 9;
-    public static final int hoodMotorID = 10;
+    public static final int feederMotorID = -1;
+    public static final int hoodMotorID = -1;
 
+    // PIDs
     public static final double kFeederP = 0.0;
     public static final double kFeederI = 0.0;
     public static final double kFeederD = 0.0;
@@ -23,5 +24,5 @@ public class ShooterConstants {
     public static final double hoodMotorAcceleration = 2.5; // m/s^2
 
     public static final double targetRPS = 0.0;
-    public static final double targetV = 0.0; 
+    public static final double targetV = 0.0; // Volt
 }

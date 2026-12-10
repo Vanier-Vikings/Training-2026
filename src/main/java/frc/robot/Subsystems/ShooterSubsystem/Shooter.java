@@ -16,6 +16,7 @@ import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.VelocityVoltage;
@@ -39,18 +40,17 @@ import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.util.StatusLogger;
 
-public class Shooter {
+public class Shooter extends SubsystemBase{
 
     private final SparkMax feederMotor;
     private SparkMaxConfig feederConfig; 
-    private final AbsoluteEncoder feederEncoder;
-    //use to run feeder with velocity control
+    private final AbsoluteEncoder feederEncoder; // Used to run feeder with velocity control
     public final VelocityVoltage m_request = new VelocityVoltage(null);
 
-     private final TalonFX hoodMotor;
-     private final TalonFXConfiguration hoodConfig;
+    private final TalonFX hoodMotor;
+    private final TalonFXConfiguration hoodConfig;
 
-     public Shooter() {
+    public Shooter() {
         
         hoodMotor = new TalonFX(ShooterConstants.hoodMotorID, new CANBus(CANPort.CAN_S0));
         feederMotor = new SparkMax(CANPort.CAN_S0, ShooterConstants.feederMotorID, MotorType.kBrushless);
@@ -64,9 +64,7 @@ public class Shooter {
                 feederConfig.closedLoop 
                 //velocity control
                     .feedbackSensor(FeedbackSensor.kAbsoluteEncoder)
-                    .p(ShooterConstants.kFeederP)
-                    .i(ShooterConstants.kFeederI)
-                    .d(ShooterConstants.kFeederD);
+                    .pid(ShooterConstants.kFeederP, ShooterConstants.kFeederI, ShooterConstants.kFeederD);
                     
                 feederConfig
                     .smartCurrentLimit(ShooterConstants.feederCurrentStallLimit)
@@ -76,38 +74,48 @@ public class Shooter {
             feederMotor.configure(feederConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
             
                 Telemetry.log("Shooter RPS", ShooterConstants.targetRPS);
-                Telemetry.log("Target Voltage", ShooterConstants.targetV);
+                Telemetry.log("Target V", ShooterConstants.targetV);
                 Telemetry.log("Control Mode", false);
                 Telemetry.log("Reset Encoder", false);
 
-        hoodConfig = new TalonFXConfiguration();
+        hoodConfig = new TalonFXConfiguration()
+            .withSlot0(
+                new Slot0Configs()
+                    .withKP(ShooterConstants.kHoodP)
+                    .withKI(ShooterConstants.kHoodI)
+                    .withKD(ShooterConstants.kHoodD)
+                    .withKS(ShooterConstants.kHoodS)
+                    .withKV(ShooterConstants.kHoodV)
+                    .withKA(ShooterConstants.kHoodA)
+                    .withKG(ShooterConstants.kHoodG)
+            );
         hoodConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         hoodConfig.MotionMagic.MotionMagicCruiseVelocity = ShooterConstants.hoodMotorCruiseVelocity;
         hoodConfig.MotionMagic.MotionMagicAcceleration = ShooterConstants.hoodMotorAcceleration;
-        hoodConfig.Slot0.kS = ShooterConstants.kHoodS;
-        hoodConfig.Slot0.kA = ShooterConstants.kHoodA;
-        hoodConfig.Slot0.kV = ShooterConstants.kHoodV;
-        hoodConfig.Slot0.kG = ShooterConstants.kHoodG;
-        hoodConfig.Slot0.kP = ShooterConstants.kHoodP;
-        hoodConfig.Slot0.kI = ShooterConstants.kHoodI;
-        hoodConfig.Slot0.kD = ShooterConstants.kHoodD;
 
         hoodMotor.getConfigurator().apply(hoodConfig);
         hoodMotor.setPosition(0);
+    }
 
-     }
-
-     public void stopShooter() {
+    public void stopShooter() {
         feederMotor.setVoltage(0);
         hoodMotor.setControl(m_request.withVelocity(0));
-     }
+    }
 
-     public void runShooter() {
+    public void runShooter() {
         feederMotor.setVoltage(ShooterConstants.targetV);
         hoodMotor.setControl(m_request.withVelocity(ShooterConstants.targetRPS));
-     }
+    }
 
-     public Command ShooterCommand() {
+    public Command ShooterCommand() {
         return Commands.startEnd(() -> runShooter(), () -> stopShooter());
-     }
+    }
+
+    @Override
+    public void periodic(){
+        Telemetry.log("Shooter RPS", feederEncoder.getVelocity());
+    }
+
+    @Override
+    public void simulationPeriodic(){}
 }

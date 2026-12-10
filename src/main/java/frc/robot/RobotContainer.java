@@ -13,9 +13,7 @@ import org.wpilib.tunable.Selectable;
 import yams.commands2.swerve.SwerveInputStream;
 import frc.robot.Subsystems.SwerveSubsystem.Swerve;
 import frc.robot.Subsystems.SpindexerSubsystem.Spindexer;
-import frc.robot.Subsystems.SpindexerSubsystem.SpindexerConstants;
 import frc.robot.Subsystems.ShooterSubsystem.Shooter;
-import frc.robot.Subsystems.ShooterSubsystem.ShooterConstants;
 
 
 public class RobotContainer {
