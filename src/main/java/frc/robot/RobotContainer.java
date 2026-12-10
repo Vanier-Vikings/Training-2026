@@ -10,8 +10,8 @@ import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.tunable.Selectable;
-import frc.robot.Subsystems.SwerveSubsystem.Swerve;
 import yams.commands2.swerve.SwerveInputStream;
+import frc.robot.Subsystems.SwerveSubsystem.Swerve;
 import frc.robot.Subsystems.SpindexerSubsystem.Spindexer;
 import frc.robot.Subsystems.SpindexerSubsystem.SpindexerConstants;
 import frc.robot.Subsystems.ShooterSubsystem.Shooter;
@@ -33,17 +33,17 @@ public class RobotContainer {
                                                                 () -> -controller.getLeftY())
                                                                 .withControllerRotationAxis(controller::getRightX) // Axis which give the desired angular velocity.
                                                                 .deadband(0.05) // Controller deadband
-                                                                .scaleTranslation(8.8) // Scaled controller translation axis
-                                                                .allianceRelativeControl(true); // Alliance relative controls
+                                                                .withScaleTranslation(8.8) // Scaled controller translation axis
+                                                                .withAllianceRelativeControl(() -> true); // Alliance relative controls
   
-  SwerveInputStream driveDirectAngle = driveAngularVelocity.copy().withControllerHeadingAxis(()->controller.getRightX(), ()->controller.getRightY());  
-  Command driveFieldOrientedDirectAngle = m_swerve.driveFieldOriented(driveDirectAngle);
-  Command driveFieldOrientedAngularVelocity = m_swerve.driveFieldOriented(driveAngularVelocity);                                                          
+  SwerveInputStream driveDirectAngle = driveAngularVelocity.clone().withControllerHeadingAxis(()->controller.getRightX(), ()->controller.getRightY());  
+  Command driveFieldRelativeDirectAngle = m_swerve.driveFieldRelative(driveDirectAngle);
+  Command driveFieldRelativeAngularVelocity = m_swerve.drive(driveAngularVelocity);                                                          
 
 
   public RobotContainer() {
     configureBindings();
-    m_swerve.setDefaultCommand(driveFieldOrientedAngularVelocity);
+    m_swerve.setDefaultCommand(driveFieldRelativeAngularVelocity);
 
     autoChooser = AutoBuilder.buildAutoChooser();
   }

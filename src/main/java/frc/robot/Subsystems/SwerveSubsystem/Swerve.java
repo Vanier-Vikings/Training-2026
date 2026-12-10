@@ -17,6 +17,8 @@ import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathConstraints;
 import com.reduxrobotics.canandgyro.Canandgyro;
+import com.studica.frc.Navx.AngularVelocity3d;
+
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
@@ -114,6 +116,10 @@ public class Swerve extends SubsystemBase
     );
   }
 
+  public SwerveDrive getSwerveDrive() {
+      return drive;
+  }
+
   /**
    * Drive to the given point on the field using PathPlanner's on-the-fly pathfinding.
    *
@@ -149,6 +155,12 @@ public class Swerve extends SubsystemBase
   public SwerveInputStream getAngularVelocityStream(DoubleSupplier x, DoubleSupplier y, DoubleSupplier rot)
   {
     return new SwerveInputStream(drive, x, y, rot);
+  }
+
+  /** Drive with a field relative SwerveInputStream. */
+  public Command driveFieldRelative(SwerveInputStream stream)
+  {
+    return run(() -> drive.setFieldRelativeChassisSpeeds(stream.get())).withName("Drive Field Relative");
   }
 
   /**
