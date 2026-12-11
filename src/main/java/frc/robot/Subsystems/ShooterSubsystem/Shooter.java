@@ -3,7 +3,11 @@ package frc.robot.Subsystems.ShooterSubsystem;
 import frc.robot.Subsystems.ShooterSubsystem.ShooterConstants;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -15,7 +19,7 @@ public class Shooter {
    private final TalonFX followerMotor;
     private final TalonFXConfiguration feederMotorConfig;
     private final TalonFXConfiguration followerMotorConfig;
-   
+
 
      public Shooter() {
      
@@ -29,11 +33,11 @@ public class Shooter {
       feederMotorConfig.Slot0.kD = 0.0;
       feederMotorConfig.Slot0.kI = 0.0;
       feederMotorConfig.Slot0.kP = 0.1;
-      flywheelConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+      feederMotorConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
        feederMotorConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
-        shooterLeaderMotor.getConfigurator().apply(flywheelConfig);
-        shooterFollowerMotor.setControl(new Follower(ShooterConstants.shooterLeaderMotor, MotorAlignmentValue.Opposed));
+        feederMotor.getConfigurator().apply(feederMotorConfig);
+        followerMotor.setControl(new Follower(ShooterConstants.feederMotor, MotorAlignmentValue.Opposed));
 
 
 
@@ -41,15 +45,16 @@ public class Shooter {
      }
 
      
-     public Command ShooterCommand() {
-        return Commands.startEnd(() -> runMotor(), () -> stopShooter());
+     public Command ShooterCommand(int speed ) {
+        return Commands.startEnd(() -> runMotor(speed), () -> stopShooter());
      }
 
      private void runMotor(int speed){
-      feederMotor.speed(1);  
+      feederMotor.setVoltage(speed); 
 
      }
-     private void stopShooter(int speed){
-      feederMotor.speed(0);  
+     private void stopShooter( ){
+      feederMotor.setVoltage(0); 
      }
+
 }

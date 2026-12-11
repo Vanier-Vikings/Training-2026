@@ -8,5 +8,15 @@ public class ShooterConstants {
     public static final double kFeederI = 0.0;
     public static final double kFeederD = 0.0;
     
+     public static final int time=5;
+     public static final double gravity=-9.8;
+     public static final int YDirection =2;
+     public static final int Xdirection=1;
+     public static final double initialVelocity= 2*(YDirection-(int)heightOfRobot)/time-gravity*time;
+     public static final double heightOfRobot= 0.635;
+    
+
+
+
 
 }

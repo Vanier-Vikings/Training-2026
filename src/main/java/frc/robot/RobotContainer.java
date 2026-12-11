@@ -49,9 +49,8 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-      controller.leftBumper()
-      .toggleOnTrue(m_spindexer.spindexerCommand())
-      .toggleOnTrue(m_Shooter.ShooterCommand());
+      controller.rightTrigger().whileTrue(m_Shooter.ShooterCommand(1));// prime binding 
+      controller.b().whileTrue(m_Shooter.ShooterCommand(1));// shooter
 
   }
 

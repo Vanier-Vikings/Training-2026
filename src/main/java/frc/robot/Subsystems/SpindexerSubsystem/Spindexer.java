@@ -10,6 +10,7 @@ public class Spindexer extends SubsystemBase {
 
     public Command spindexerCommand () {
         return this.startEnd(() -> runSpindexer(SpindexerConstants.m_voltage), () -> stopSpindexer());
+        
     } 
     
 }
