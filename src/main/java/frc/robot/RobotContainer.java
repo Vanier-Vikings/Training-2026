@@ -1,3 +1,4 @@
+
 // Copyright (c) FIRST and other WPILib contributors.
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
@@ -9,19 +10,27 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.button.CommandGenericHID;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import frc.robot.Subsystems.SwerveSubsystem.Swerve;
 import swervelib.SwerveInputStream;
-import frc.robot.Subsystems.SpindexerSubsystem.Spindexer;
-import frc.robot.Subsystems.SpindexerSubsystem.SpindexerConstants;
+import swervelib.parser.json.modules.DriveConversionFactorsJson;
+import yams.mechanisms.swerve.SwerveDrive;
+import swervelib.parser.SwerveControllerConfiguration;
+import swervelib.parser.SwerveDriveConfiguration;
 import frc.robot.Subsystems.ShooterSubsystem.Shooter;
 import frc.robot.Subsystems.ShooterSubsystem.ShooterConstants;
 
 
 public class RobotContainer {
 
-  private final Swerve m_swerve = new Swerve();
-  private final Spindexer m_spindexer = new Spindexer();
+private final CommandXboxController m_Controller = new CommandXboxController(0); 
+
+  private final SwerveDriveConfiguration m_driveConfig = new SwerveDriveConfiguration(null, null, false, null);
+  private final SwerveControllerConfiguration m_controllerConfig = new SwerveControllerConfiguration(m_driveConfig, null, 1); // change MPS value later 
+  private final Swerve m_swerve = new Swerve(m_driveConfig, m_controllerConfig);
+
   private final Shooter m_Shooter = new Shooter(); 
 
   private final SendableChooser<Command> autoChooser;
@@ -49,10 +58,7 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-      controller.leftBumper()
-      .toggleOnTrue(m_spindexer.spindexerCommand())
-      .toggleOnTrue(m_Shooter.ShooterCommand());
-
+    m_Controller.x().onTrue(Commands.runOnce(m_swerve::zeroGyro));
   }
 
   public Command getAutonomousCommand() {
