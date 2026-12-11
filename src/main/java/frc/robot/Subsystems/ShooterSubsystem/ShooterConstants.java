@@ -24,5 +24,5 @@ public class ShooterConstants {
     public static final double hoodMotorAcceleration = 2.5; // m/s^2
 
     public static final double targetRPS = 0.0;
-    public static final double targetV = 0.0; // Volt
+    public static final double targetVoltage = 0.0; // Volt
 }

@@ -1,8 +1,6 @@
 package frc.robot.Subsystems.ShooterSubsystem;
 
-import frc.robot.Subsystems.ShooterSubsystem.ShooterConstants;
 import org.wpilib.units.measure.Velocity;
-import org.wpilib.framework.TimedRobot;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.telemetry.Telemetry;
 import org.wpilib.command2.Command;
@@ -40,17 +38,19 @@ import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.util.StatusLogger;
 
-public class Shooter extends SubsystemBase{
+public class Shooter extends SubsystemBase 
+{
 
     private final SparkMax feederMotor;
-    private SparkMaxConfig feederConfig; 
+    private final SparkMaxConfig feederConfig; 
     private final AbsoluteEncoder feederEncoder; // Used to run feeder with velocity control
     public final VelocityVoltage m_request = new VelocityVoltage(null);
 
     private final TalonFX hoodMotor;
     private final TalonFXConfiguration hoodConfig;
 
-    public Shooter() {
+    public Shooter() 
+    {
         
         hoodMotor = new TalonFX(ShooterConstants.hoodMotorID, new CANBus(CANPort.CAN_S0));
         feederMotor = new SparkMax(CANPort.CAN_S0, ShooterConstants.feederMotorID, MotorType.kBrushless);
@@ -61,8 +61,7 @@ public class Shooter extends SubsystemBase{
                 // feederConfig.encoder
                 //     .velocityConversionFactor(1); // Probably accidental removal. See here: https://www.chiefdelphi.com/t/2027-revlib-alpha-removes-position-and-velocity-conversion-factors/524949
 
-                feederConfig.closedLoop 
-                //velocity control
+                feederConfig.closedLoop
                     .feedbackSensor(FeedbackSensor.kAbsoluteEncoder)
                     .pid(ShooterConstants.kFeederP, ShooterConstants.kFeederI, ShooterConstants.kFeederD);
                     
@@ -72,11 +71,7 @@ public class Shooter extends SubsystemBase{
                     .idleMode(IdleMode.kBrake);
   
             feederMotor.configure(feederConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
-            
-                Telemetry.log("Shooter RPS", ShooterConstants.targetRPS);
-                Telemetry.log("Target V", ShooterConstants.targetV);
-                Telemetry.log("Control Mode", false);
-                Telemetry.log("Reset Encoder", false);
+
 
         hoodConfig = new TalonFXConfiguration()
             .withSlot0(
@@ -95,6 +90,11 @@ public class Shooter extends SubsystemBase{
 
         hoodMotor.getConfigurator().apply(hoodConfig);
         hoodMotor.setPosition(0);
+
+                Telemetry.log("Shooter RPS", ShooterConstants.targetRPS);
+                Telemetry.log("Target Voltage", ShooterConstants.targetVoltage);
+                Telemetry.log("Control Mode", false);
+                Telemetry.log("Reset Encoder", false);
     }
 
     public void stopShooter() {
@@ -103,7 +103,7 @@ public class Shooter extends SubsystemBase{
     }
 
     public void runShooter() {
-        feederMotor.setVoltage(ShooterConstants.targetV);
+        feederMotor.setVoltage(ShooterConstants.targetVoltage);
         hoodMotor.setControl(m_request.withVelocity(ShooterConstants.targetRPS));
     }
 
@@ -112,10 +112,10 @@ public class Shooter extends SubsystemBase{
     }
 
     @Override
-    public void periodic(){
+    public void periodic() {
         Telemetry.log("Shooter RPS", feederEncoder.getVelocity());
     }
 
     @Override
-    public void simulationPeriodic(){}
+    public void simulationPeriodic() {}
 }

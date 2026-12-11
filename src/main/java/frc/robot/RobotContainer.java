@@ -15,7 +15,6 @@ import frc.robot.Subsystems.SwerveSubsystem.Swerve;
 import frc.robot.Subsystems.SpindexerSubsystem.Spindexer;
 import frc.robot.Subsystems.ShooterSubsystem.Shooter;
 
-
 public class RobotContainer {
 
   private final Swerve m_swerve = new Swerve();
@@ -39,7 +38,8 @@ public class RobotContainer {
   Command driveFieldRelativeAngularVelocity = m_swerve.drive(driveAngularVelocity);                                                          
 
 
-  public RobotContainer() {
+  public RobotContainer() 
+  {
     configureBindings();
     m_swerve.setDefaultCommand(driveFieldRelativeAngularVelocity);
 
@@ -50,7 +50,6 @@ public class RobotContainer {
       controller.leftBumper()
       .toggleOnTrue(m_spindexer.spindexerCommand())
       .toggleOnTrue(m_Shooter.ShooterCommand());
-
   }
 
   public Command getAutonomousCommand() {

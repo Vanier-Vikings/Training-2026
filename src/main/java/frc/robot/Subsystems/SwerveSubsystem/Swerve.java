@@ -330,5 +330,3 @@ public class Swerve extends SubsystemBase
     visionPoseEstimator.update(gyro.getRotation2d(), drive.getModulePositions());
   }
 }
-
-/**/

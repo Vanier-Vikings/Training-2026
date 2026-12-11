@@ -11,8 +11,7 @@ public class IntakeConstants {
     public static final double rollerSlow = 300.0;
     public static final double rollerOutake = -1000.0;
 
-    public static final double homeAngle = 20; // this angle is not set in stone still need to be tuned
-    public static final double deployedAngle = 180; // this angle is not set in stone still need to be tuned
-    public static final double startingPosAngle = 20; // this angle is not set in stone still needs to be tuned 
-    
+    public static final double homeAngle = 20;
+    public static final double deployedAngle = 180;
+    public static final double startingPosAngle = 20;
 }

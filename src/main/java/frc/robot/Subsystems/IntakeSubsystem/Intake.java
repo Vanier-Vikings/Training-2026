@@ -1,7 +1,5 @@
 package frc.robot.Subsystems.IntakeSubsystem;
 
-import frc.robot.Subsystems.IntakeSubsystem.IntakeConstants;
-
 import org.wpilib.hardware.bus.CANPort;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -16,11 +14,13 @@ public class Intake extends SubsystemBase {
     
     private final SparkMax pivotMotor;
     private final TalonFX rollerMotor;
-    // private final CANcoder pivotEncoder;
+    private final CANcoder pivotEncoder;
 
-    public Intake(){
+    public Intake()
+    {
         pivotMotor = new SparkMax(CANPort.CAN_S0, IntakeConstants.pivotMotorID, MotorType.kBrushless);
         rollerMotor = new TalonFX(IntakeConstants.rollerMotorID, new CANBus(CANPort.CAN_S0));
+        pivotEncoder = new CANcoder(IntakeConstants.CANcoderID, new CANBus(CANPort.CAN_S0));
         // SparkMaxConfig pivotConfig = new SparkMaxConfig();
         //     .smartCurrentlimit()
     }
